@@ -20,6 +20,7 @@
  */
 
 #include "FriendMapPlugin.h"
+#include "friendmap_version.h"   // generated from friendmap_version.h.in
 #include <QMessageBox>
 #include <QIcon>
 
@@ -98,6 +99,10 @@ QDialog* FriendMapPlugin::qt_about_page() const
         text += QObject::tr("<h3>RetroShare FriendMap plugin</h3><br/>* Developer: Nyfor<br/>This plugin is based on Marble (http://marble.kde.org)") ;
         text += QObject::tr("<br/><br/>FriendMap shows selected map with your friends location.");
         text += QObject::tr("<br/><br/>This is an experimental feature. Use it on your own risk.") ;
+        text += QObject::tr("<br/><br/>Version %1.%2.%3 (commit %4)")
+                .arg(FRIENDMAP_VERSION_MAJOR).arg(FRIENDMAP_VERSION_MINOR)
+                .arg(FRIENDMAP_VERSION_BUILD)
+                .arg(FRIENDMAP_GIT_REV_NUM, 7, 16, QChar('0')) ;
 
         about_dialog->setText(text) ;
         about_dialog->setStandardButtons(QMessageBox::Ok) ;
@@ -142,10 +147,12 @@ std::string FriendMapPlugin::getPluginName() const
 //!
 void FriendMapPlugin::getPluginVersion(int& major, int& minor, int& build, int& svn_rev) const
 {
-    major = RS_MAJOR_VERSION ;
-    minor = RS_MINOR_VERSION ;
-    build = RS_MINI_VERSION ;
-    svn_rev = 0;
+    // FriendMap's own version (friendmap_version.h.in); svn_rev is the
+    // first 7 hex digits of the git commit.
+    major = FRIENDMAP_VERSION_MAJOR ;
+    minor = FRIENDMAP_VERSION_MINOR ;
+    build = FRIENDMAP_VERSION_BUILD ;
+    svn_rev = FRIENDMAP_GIT_REV_NUM ;
 }
 
 //

@@ -26,3 +26,10 @@ Makefile*
 # QtCreator
 
 *.autosave
+GeoLiteCity.dat
+GeoLiteCity.dat.gz
+temp/
+object_script.*
+
+# Generated from friendmap_version.h.in (in-source builds)
+friendmap_version.h

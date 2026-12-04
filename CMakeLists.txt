@@ -126,6 +126,24 @@ add_library(FriendMap MODULE
     ${GEOIP_SOURCES}
 )
 
+# --- FriendMap own version (numbers in friendmap_version.h.in) ---------------
+set(FRIENDMAP_GIT_REV 0000000)
+find_package(Git QUIET)
+if(GIT_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git/HEAD")
+    execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --short=7 HEAD
+                    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+                    OUTPUT_VARIABLE FRIENDMAP_GIT_REV OUTPUT_STRIP_TRAILING_WHITESPACE)
+    # re-run CMake after a commit, pull or checkout
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+                 "${CMAKE_CURRENT_SOURCE_DIR}/.git/HEAD" "${CMAKE_CURRENT_SOURCE_DIR}/.git/logs/HEAD")
+endif()
+# The template uses qmake's $$FRIENDMAP_GIT_REV syntax
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/friendmap_version.h.in" FRIENDMAP_VERSION_H)
+string(REPLACE "$$FRIENDMAP_GIT_REV" "${FRIENDMAP_GIT_REV}" FRIENDMAP_VERSION_H "${FRIENDMAP_VERSION_H}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/friendmap_version.h.tmp" "${FRIENDMAP_VERSION_H}")
+configure_file("${CMAKE_CURRENT_BINARY_DIR}/friendmap_version.h.tmp"
+               "${CMAKE_CURRENT_BINARY_DIR}/friendmap_version.h" COPYONLY)
+
 set_target_properties(FriendMap PROPERTIES
     PREFIX "lib"
     CXX_STANDARD 17
@@ -135,6 +153,7 @@ set_target_properties(FriendMap PROPERTIES
 
 target_include_directories(FriendMap PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_BINARY_DIR}   # generated friendmap_version.h
     ${GEOIP_INCLUDE_DIR}
     ${MARBLE_INCLUDE_DIR}
     ${RS_SUPERPROJECT_ROOT}/libretroshare/src

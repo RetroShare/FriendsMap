@@ -4,6 +4,19 @@ TARGET = FriendMap
 
 CONFIG += qt uic qrc resources
 
+############################ FriendMap own version ###############################
+# Version numbers are in friendmap_version.h.in; the git commit is read here.
+FRIENDMAP_GIT_REV = 0000000
+exists($$PWD/.git/HEAD) {
+    FRIENDMAP_GIT_SHA = $$cat($$PWD/.git/HEAD)
+    contains(FRIENDMAP_GIT_SHA, "ref:"): FRIENDMAP_GIT_SHA = $$cat($$PWD/.git/$$last(FRIENDMAP_GIT_SHA))
+    !isEmpty(FRIENDMAP_GIT_SHA): FRIENDMAP_GIT_REV = $$str_member($$FRIENDMAP_GIT_SHA, 0, 6)
+    # re-run qmake on the next "make" after a commit, pull or checkout
+    QMAKE_INTERNAL_INCLUDED_FILES += $$PWD/.git/HEAD $$PWD/.git/logs/HEAD
+}
+QMAKE_SUBSTITUTES += friendmap_version.h.in
+INCLUDEPATH += $$OUT_PWD
+
 greaterThan(QT_MAJOR_VERSION, 4) {
     # Qt 5
     QT += widgets
